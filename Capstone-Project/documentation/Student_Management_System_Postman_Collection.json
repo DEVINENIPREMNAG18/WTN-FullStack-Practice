@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "WTN Student Management System (Labs + Capstone)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Import this collection into Postman. Run Auth -> Login first to auto-populate the {{jwt_token}} variable."
+  },
+  "variable": [
+    {
+      "key": "gateway_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jwt_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Day-01 to Day-04 Lab APIs",
+      "item": [
+        {
+          "name": "Day-01 Create Student (8081)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/students",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kiran Kumar\",\n  \"email\": \"kiran@uni.edu\",\n  \"department\": \"CSE\",\n  \"cgpa\": 8.7\n}"
+            }
+          }
+        },
+        {
+          "name": "Day-01 Get All Students (8081)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8081/students"
+          }
+        },
+        {
+          "name": "Day-03 Paged & Sorted Students (8083)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8083/api/students/paged?page=0&size=5&sortBy=cgpa&direction=desc"
+          }
+        },
+        {
+          "name": "Day-04 Trigger Validation 400 (8084)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8084/students",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"department\": \"CSE\",\n  \"cgpa\": 12.5\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Capstone Auth Service (JWT)",
+      "item": [
+        {
+          "name": "Register Admin User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Admin User\",\n  \"email\": \"admin@university.edu\",\n  \"password\": \"password123\",\n  \"role\": \"ADMIN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login & Save JWT Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('jwt_token', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@university.edu\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Capstone Microservices (via API Gateway)",
+      "item": [
+        {
+          "name": "List Students (Paged)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/students?page=0&size=10"
+          }
+        },
+        {
+          "name": "Create Student (Publishes Kafka Event)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/students",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rollNumber\": \"21CSE099\",\n  \"name\": \"Divya Nair\",\n  \"email\": \"divya.nair@university.edu\",\n  \"department\": \"CSE\",\n  \"semester\": 6,\n  \"phone\": \"9876500112\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Student Aggregated Profile (OpenFeign + Resilience4J)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/students/1/profile"
+          }
+        },
+        {
+          "name": "Create Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseCode\": \"CS401\",\n  \"title\": \"Cloud Native Architecture\",\n  \"department\": \"CSE\",\n  \"facultyName\": \"Dr. Meenakshi\",\n  \"credits\": 4\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Internal & External Marks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/marks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1,\n  \"courseCode\": \"CS401\",\n  \"internalMarks\": 37,\n  \"externalMarks\": 53\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Academic Performance Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/reports/student/1"
+          }
+        }
+      ]
+    }
+  ]
+}
