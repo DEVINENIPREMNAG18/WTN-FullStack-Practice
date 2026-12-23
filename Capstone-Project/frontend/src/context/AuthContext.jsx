@@ -1,43 +1,63 @@
 import React, { createContext, useContext, useState } from 'react';
-import axiosClient from '../api/axiosClient';
+import api from '../api/client';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('sms_user');
+    const saved = localStorage.getItem('lms_user');
     return saved ? JSON.parse(saved) : null;
   });
 
-  const login = async (email, password) => {
-    const { data } = await axiosClient.post('/auth/login', { email, password });
-    localStorage.setItem('sms_token', data.token);
-    const profile = { email: data.email, fullName: data.fullName, role: data.role };
-    localStorage.setItem('sms_user', JSON.stringify(profile));
-    setUser(profile);
-    return profile;
+  const saveSession = (data) => {
+    localStorage.setItem('lms_token', data.token);
+    const userObj = {
+      userId: data.userId,
+      fullName: data.fullName,
+      email: data.email,
+      role: data.role
+    };
+    localStorage.setItem('lms_user', JSON.stringify(userObj));
+    setUser(userObj);
   };
 
-  const register = async (payload) => {
-    const { data } = await axiosClient.post('/auth/register', payload);
-    localStorage.setItem('sms_token', data.token);
-    const profile = { email: data.email, fullName: data.fullName, role: data.role };
-    localStorage.setItem('sms_user', JSON.stringify(profile));
-    setUser(profile);
-    return profile;
+  const login = async (email, password) => {
+    const { data } = await api.post('/api/auth/login', { email, password });
+    saveSession(data);
+    return data;
+  };
+
+  const register = async (fullName, email, password, role, department = 'Computer Science') => {
+    const { data } = await api.post('/api/auth/register', { fullName, email, password, role });
+    saveSession(data);
+    try {
+      await api.post('/api/users', {
+        authUserId: data.userId,
+        fullName,
+        email,
+        role,
+        department,
+        bio: `${role} on LMS Portal`
+      });
+    } catch (_) {
+      // Profile sync is best-effort if already exists
+    }
+    return data;
   };
 
   const logout = () => {
-    localStorage.removeItem('sms_token');
-    localStorage.removeItem('sms_user');
+    localStorage.removeItem('lms_token');
+    localStorage.removeItem('lms_user');
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-export const useAuth = () => useContext(AuthContext);
+export function useAuth() {
+  return useContext(AuthContext);
+}

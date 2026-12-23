@@ -1,0 +1,6 @@
+Save your screenshots here:
+1. eureka-all-services.png
+2. frontend-dashboard.png
+3. frontend-course-workspace.png
+4. frontend-certificates-kafka.png
+5. swagger-ui.png

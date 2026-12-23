@@ -1,24 +1,6 @@
-# Maven & Java
-target/
-*.class
-*.jar
-*.war
-.mvn/
-mvnw
-mvnw.cmd
-
-# Node & React
-node_modules/
-dist/
-build/
-.env.local
-
-# IDEs & OS
-.idea/
-*.iml
-.vscode/
-.settings/
-.classpath
-.project
+**/target/
+**/node_modules/
+**/dist/
+**/uploads/
+*.log
 .DS_Store
-Thumbs.db

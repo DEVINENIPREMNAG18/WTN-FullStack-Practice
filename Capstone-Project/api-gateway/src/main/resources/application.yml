@@ -11,11 +11,12 @@ spring:
           '[/**]':
             allowedOrigins:
               - "http://localhost:5173"
-              - "http://localhost:3000"
+              - "http://localhost:4200"
             allowedMethods:
               - GET
               - POST
               - PUT
+              - PATCH
               - DELETE
               - OPTIONS
             allowedHeaders: "*"
@@ -25,24 +26,30 @@ spring:
           uri: lb://AUTH-SERVICE
           predicates:
             - Path=/api/auth/**
-        - id: student-service
-          uri: lb://STUDENT-SERVICE
+        - id: user-service
+          uri: lb://USER-SERVICE
           predicates:
-            - Path=/api/students/**
-          filters:
-            - JwtAuthFilter
+            - Path=/api/users/**
         - id: course-service
           uri: lb://COURSE-SERVICE
           predicates:
-            - Path=/api/courses/**,/api/departments/**,/api/faculty/**,/api/enrollments/**
-          filters:
-            - JwtAuthFilter
-        - id: marks-service
-          uri: lb://MARKS-SERVICE
+            - Path=/api/courses/**
+        - id: enrollment-service
+          uri: lb://ENROLLMENT-SERVICE
           predicates:
-            - Path=/api/marks/**,/api/attendance/**,/api/reports/**
-          filters:
-            - JwtAuthFilter
+            - Path=/api/enrollments/**
+        - id: content-service
+          uri: lb://CONTENT-SERVICE
+          predicates:
+            - Path=/api/content/**
+        - id: assessment-service
+          uri: lb://ASSESSMENT-SERVICE
+          predicates:
+            - Path=/api/assessments/**
+        - id: certificate-service
+          uri: lb://CERTIFICATE-SERVICE
+          predicates:
+            - Path=/api/certificates/**
 
 eureka:
   client:
